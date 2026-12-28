@@ -1,3 +1,6 @@
+using BarberFlow.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +8,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 
 builder.Services.AddControllers();
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                       ?? throw new InvalidOperationException("Connection string was not found");
+
+builder.Services.AddDbContext<BarberFlowDbContext>
+    (options => options.UseNpgsql(connectionString));
 
 var app = builder.Build();
 
