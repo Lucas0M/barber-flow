@@ -2,10 +2,3 @@
 
 GET {{BarberFlow.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
-
-###
-
-GET {{BarberFlow.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
