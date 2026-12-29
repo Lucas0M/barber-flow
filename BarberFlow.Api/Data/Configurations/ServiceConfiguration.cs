@@ -8,7 +8,11 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
 {
     public void Configure(EntityTypeBuilder<Service> builder)
     {
-        builder.ToTable("Services");
+        builder.ToTable("Services", table =>
+        {
+            table.HasCheckConstraint("CK_Services_Price", """ "Price" > 0""");
+            table.HasCheckConstraint("CK_Services_DurationInMinutes", """ "DurationInMinutes" > 0""");
+        });
 
         builder.HasKey(x=> x.Id);
 

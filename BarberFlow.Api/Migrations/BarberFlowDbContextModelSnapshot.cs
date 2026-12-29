@@ -16,7 +16,7 @@ partial class BarberFlowDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229130103_InitialCreate";
+    public override string LastMigrationId => "20261229173518_AddServiceCheckConstraints";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -124,7 +124,12 @@ partial class BarberFlowDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("Services");
+                b.ToTable("Services", t =>
+                    {
+                        t.HasCheckConstraint("CK_Services_DurationInMinutes", " \"DurationInMinutes\" > 0");
+
+                        t.HasCheckConstraint("CK_Services_Price", " \"Price\" > 0");
+                    });
             });
 
         modelBuilder.Entity("BarberServices", b =>
