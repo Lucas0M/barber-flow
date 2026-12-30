@@ -35,7 +35,9 @@ public class BarbersController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<BarberResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<BarberResponse>> GetById(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
     {
         var barber = await _context.Barbers
             .AsNoTracking()
@@ -57,8 +59,9 @@ public class BarbersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<BarberResponse>> Create
-        ([FromBody] CreateBarberRequest createBarberRequest, CancellationToken cancellationToken)
+    public async Task<ActionResult<BarberResponse>> Create(
+        [FromBody] CreateBarberRequest createBarberRequest,
+        CancellationToken cancellationToken)
     {
         var barber = new Barber
         {
@@ -76,5 +79,25 @@ public class BarbersController : ControllerBase
         };
 
         return CreatedAtAction(nameof(GetById), new { Id = barber.Id }, barberResponse);
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult> Update(
+        [FromRoute] Guid id,
+        [FromBody] UpdateBarberRequest updateBarberRequest,
+        CancellationToken cancellationToken)
+    {
+        var barber = await _context.Barbers
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (barber == null)
+        {
+            return NotFound();
+        }
+
+        barber.Name = updateBarberRequest.Name.Trim();
+        await _context.SaveChangesAsync(cancellationToken);
+        
+        return NoContent();
     }
 }
