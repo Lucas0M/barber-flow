@@ -1,5 +1,6 @@
 ﻿using BarberFlow.Api.Data;
 using BarberFlow.Api.DTOs.Barbers;
+using BarberFlow.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,5 +54,27 @@ public class BarbersController : ControllerBase
         }
 
         return Ok(barber);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<BarberResponse>> Create
+        ([FromBody] CreateBarberRequest createBarberRequest, CancellationToken cancellationToken)
+    {
+        var barber = new Barber
+        {
+            Name = createBarberRequest.Name.Trim()
+        };
+
+        _context.Barbers.Add(barber);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        var barberResponse = new BarberResponse
+        {
+            Id = barber.Id,
+            Name = barber.Name,
+            Active = barber.Active
+        };
+
+        return CreatedAtAction(nameof(GetById), new { Id = barber.Id }, barberResponse);
     }
 }
