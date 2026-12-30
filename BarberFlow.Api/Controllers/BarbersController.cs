@@ -100,4 +100,42 @@ public class BarbersController : ControllerBase
         
         return NoContent();
     }
+    
+    [HttpPatch("{id:guid}/activate")]
+    public async Task<ActionResult> Activate(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+    {
+        var barber = await _context.Barbers
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (barber == null)
+        {
+            return NotFound();
+        }
+
+        barber.Activate();
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return NoContent();
+    }
+
+    [HttpPatch("{id:guid}/deactivate")]
+    public async Task<ActionResult> Deactivate(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+    {
+        var barber = await _context.Barbers
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (barber == null)
+        {
+            return NotFound();
+        }
+
+        barber.Deactivate();
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return NoContent();
+    }
 }
